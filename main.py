@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
-"""Viral AI One-Line Jokes -- make.fun entry (program/v1).
+"""Viral AI One-Line Jokes — make.fun entry.
 
-Writes one fixed, deterministic one-line joke about AI to
-$MAKEFUN_OUTPUT_DIR/entry.txt. Takes no arguments, exits 0, and uses
-no clock, no randomness and no network, so every run produces the
-exact same file. The joke is a single sentence, 1-280 characters.
+Runs with no arguments, exits 0, and writes exactly one joke line to
+$MAKEFUN_OUTPUT_DIR/entry.txt. Fully deterministic: the same line every run.
 """
 
 import os
 import sys
 
-# One self-aware line about AI assistants: they hallucinate with total
-# confidence, then demand a citation for the joke you just told them.
-JOKE = "I told my AI assistant a joke. It laughed, then asked me to cite my sources."
+JOKE = (
+    "I asked my AI if it was sure, and it apologized for being wrong, "
+    "then repeated the wrong answer with better formatting."
+)
 
-assert 1 <= len(JOKE) <= 280, "joke must be one line of 1-280 characters"
-assert "\n" not in JOKE, "joke must be a single line"
+MAX_CHARS = 280
 
 
 def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "")
+    if not out_dir:
+        print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
+        return 1
+    line = JOKE.strip()
+    if "\n" in line or len(line) > MAX_CHARS:
+        print("joke must be one line of at most 280 characters", file=sys.stderr)
+        return 1
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(JOKE + "\n")
-    print(f"wrote {path} ({len(JOKE)} chars)", file=sys.stderr)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(line + "\n")
     return 0
 
 
